@@ -1,0 +1,5 @@
+#include "lily58_encoder.dtsi"
+
+&right_encoder {
+    status = "okay";
+};

@@ -8,66 +8,205 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/ext_power.h>
+#include <dt-bindings/zmk/pointing.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/*
+ * Encoder push button. The right encoder switch is wired to the matrix spot of the
+ * inner thumb key it replaces, RC(4,6) = position 43 (confirmed via USB log).
+ * The unused spots RC(4,0) and RC(4,11) are appended as key positions 58 and 59
+ * (appending keeps Studio-saved bindings valid); nothing is wired there.
+ */
+/* Same encoding as RC(row, col) in matrix_transform.h; keys.h redefines RC as Right-Ctrl */
+#define MX(row, col) (((row) << 8) + (col))
+
+&default_transform {
+        map = <
+MX(0,0) MX(0,1) MX(0,2) MX(0,3) MX(0,4) MX(0,5)                 MX(0,6) MX(0,7) MX(0,8) MX(0,9) MX(0,10) MX(0,11)
+MX(1,0) MX(1,1) MX(1,2) MX(1,3) MX(1,4) MX(1,5)                 MX(1,6) MX(1,7) MX(1,8) MX(1,9) MX(1,10) MX(1,11)
+MX(2,0) MX(2,1) MX(2,2) MX(2,3) MX(2,4) MX(2,5)                 MX(2,6) MX(2,7) MX(2,8) MX(2,9) MX(2,10) MX(2,11)
+MX(3,0) MX(3,1) MX(3,2) MX(3,3) MX(3,4) MX(3,5) MX(4,5) MX(4,6) MX(3,6) MX(3,7) MX(3,8) MX(3,9) MX(3,10) MX(3,11)
+                        MX(4,1) MX(4,2) MX(4,3) MX(4,4) MX(4,7) MX(4,8) MX(4,9) MX(4,10)
+MX(4,0) MX(4,11)
+        >;
+};
+
+&kata0510_lily58_layout {
+        keys  //                     w   h    x    y     rot    rx    ry
+            = <&key_physical_attrs 100 100    0   50       0     0     0>
+            , <&key_physical_attrs 100 100  100   37       0     0     0>
+            , <&key_physical_attrs 100 100  200   12       0     0     0>
+            , <&key_physical_attrs 100 100  300    0       0     0     0>
+            , <&key_physical_attrs 100 100  400   12       0     0     0>
+            , <&key_physical_attrs 100 100  500   25       0     0     0>
+            , <&key_physical_attrs 100 100 1050   25       0     0     0>
+            , <&key_physical_attrs 100 100 1150   12       0     0     0>
+            , <&key_physical_attrs 100 100 1250    0       0     0     0>
+            , <&key_physical_attrs 100 100 1350   12       0     0     0>
+            , <&key_physical_attrs 100 100 1450   37       0     0     0>
+            , <&key_physical_attrs 100 100 1550   50       0     0     0>
+            , <&key_physical_attrs 100 100    0  150       0     0     0>
+            , <&key_physical_attrs 100 100  100  137       0     0     0>
+            , <&key_physical_attrs 100 100  200  112       0     0     0>
+            , <&key_physical_attrs 100 100  300  100       0     0     0>
+            , <&key_physical_attrs 100 100  400  112       0     0     0>
+            , <&key_physical_attrs 100 100  500  125       0     0     0>
+            , <&key_physical_attrs 100 100 1050  125       0     0     0>
+            , <&key_physical_attrs 100 100 1150  112       0     0     0>
+            , <&key_physical_attrs 100 100 1250  100       0     0     0>
+            , <&key_physical_attrs 100 100 1350  112       0     0     0>
+            , <&key_physical_attrs 100 100 1450  137       0     0     0>
+            , <&key_physical_attrs 100 100 1550  150       0     0     0>
+            , <&key_physical_attrs 100 100    0  250       0     0     0>
+            , <&key_physical_attrs 100 100  100  237       0     0     0>
+            , <&key_physical_attrs 100 100  200  212       0     0     0>
+            , <&key_physical_attrs 100 100  300  200       0     0     0>
+            , <&key_physical_attrs 100 100  400  212       0     0     0>
+            , <&key_physical_attrs 100 100  500  225       0     0     0>
+            , <&key_physical_attrs 100 100 1050  225       0     0     0>
+            , <&key_physical_attrs 100 100 1150  212       0     0     0>
+            , <&key_physical_attrs 100 100 1250  200       0     0     0>
+            , <&key_physical_attrs 100 100 1350  212       0     0     0>
+            , <&key_physical_attrs 100 100 1450  237       0     0     0>
+            , <&key_physical_attrs 100 100 1550  250       0     0     0>
+            , <&key_physical_attrs 100 100    0  350       0     0     0>
+            , <&key_physical_attrs 100 100  100  337       0     0     0>
+            , <&key_physical_attrs 100 100  200  312       0     0     0>
+            , <&key_physical_attrs 100 100  300  300       0     0     0>
+            , <&key_physical_attrs 100 100  400  312       0     0     0>
+            , <&key_physical_attrs 100 100  500  325       0     0     0>
+            , <&key_physical_attrs 100 100  600  275       0     0     0>
+            , <&key_physical_attrs 100 100  950  275       0     0     0>
+            , <&key_physical_attrs 100 100 1050  325       0     0     0>
+            , <&key_physical_attrs 100 100 1150  312       0     0     0>
+            , <&key_physical_attrs 100 100 1250  300       0     0     0>
+            , <&key_physical_attrs 100 100 1350  312       0     0     0>
+            , <&key_physical_attrs 100 100 1450  337       0     0     0>
+            , <&key_physical_attrs 100 100 1550  350       0     0     0>
+            , <&key_physical_attrs 100 100  250  412       0     0     0>
+            , <&key_physical_attrs 100 100  350  415       0     0     0>
+            , <&key_physical_attrs 100 100  450  425       0     0     0>
+            , <&key_physical_attrs 100 150  575  400    3000   625   475>
+            , <&key_physical_attrs 100 150  975  400 (-3000)  1025   475>
+            , <&key_physical_attrs 100 100 1100  425       0     0     0>
+            , <&key_physical_attrs 100 100 1200  415       0     0     0>
+            , <&key_physical_attrs 100 100 1300  415       0     0     0>
+            , <&key_physical_attrs 100 100  600  150       0     0     0>  // 58: spare, RC(4,0), not wired
+            , <&key_physical_attrs 100 100  950  150       0     0     0>  // 59: spare, RC(4,11), not wired
+            ;
+};
+
+/* No encoder on the left half */
+&left_encoder {
+    status = "disabled";
+};
+
+/*
+ * Must be identical on both halves: the peripheral sends the sensor index,
+ * the central resolves it against this list and the sensor-bindings below.
+ * right_encoder is defined in lily58_encoder.dtsi (enabled on the right only).
+ */
+&sensors {
+    sensors = <&right_encoder>;
+    triggers-per-rotation = <40>;  /* 80 steps / 40 = 2 steps per detent on this EC11 */
+};
 
 / {
+    behaviors {
+        /*
+         * Scroll instance dedicated to the encoder: constant speed, no ramp-up.
+         * Each detent is a 15 ms tap and ticks come every 10 ms, so exactly one
+         * tick fires per detent: 200 * 10 / 1000 = 2 wheel notches.
+         */
+        enc_msc: enc_mouse_scroll {
+            compatible = "zmk,behavior-input-two-axis";
+            #binding-cells = <1>;
+            x-input-code = <INPUT_REL_HWHEEL>;
+            y-input-code = <INPUT_REL_WHEEL>;
+            trigger-period-ms = <10>;
+            time-to-max-speed-ms = <0>;
+            acceleration-exponent = <0>;
+        };
+
+        /* Clockwise scrolls down; swap the two bindings to invert */
+        enc_scroll: enc_scroll {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&enc_msc MOVE_Y(-200)>, <&enc_msc MOVE_Y(200)>;
+            tap-ms = <15>;
+        };
+    };
+
+    /* Turns enc_msc input events into HID mouse-wheel reports (without it they're dropped) */
+    enc_msc_input_listener: enc_msc_input_listener {
+        compatible = "zmk,input-listener";
+        device = <&enc_msc>;
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
         default_layer {
-// ------------------------------------------------------------------------------------------------------------
-// |  ESC  |  1  |  2  |  3   |  4   |  5   |                   |  6   |  7    |  8    |  9   |   0   |   `   |
-// |  TAB  |  Q  |  W  |  E   |  R   |  T   |                   |  Y   |  U    |  I    |  O   |   P   |   -   |
-// |  CTRL |  A  |  S  |  D   |  F   |  G   |                   |  H   |  J    |  K    |  L   |   ;   |   '   |
-// | SHIFT |  Z  |  X  |  C   |  V   |  B   |   "["  |  |  "]"  |  N   |  M    |  ,    |  .   |   /   | SHIFT |
-//                     | ALT  | GUI  | LOWER|  SPACE |  | ENTER | RAISE| BSPC  | GUI   |
+// ---------------------------------------------------------------------------------------------------------------------
+// |  ESC  |   N1  |   N2  |   N3  |   N4  |   N5  |                 |   N6  |   N7  |   N8  |   N9  |   N0  |   [   |
+// |  TAB  |   Q   |   W   |   E   |   R   |   T   |                 |   Y   |   U   |   I   |   O   |   P   |   ]   |
+// |  CTRL |   A   |   S   |   D   |   F   |   G   |                 |   H   |   J   |   K   |   L   |   ;   |   '   |
+// | SHIFT |   Z   |   X   |   C   |   V   |   B   |   ·   | |  CLK  |   N   |   M   |   ,   |   .   |   /   | SHIFT |
+//                         |  ALT  |  GUI  |  MO1  |  SPC  | | ENTER |  MO2  |  BSPC |  MO2  |
             display-name = "Base";
             bindings = <
-&kp ESC   &kp N1 &kp N2 &kp N3   &kp N4   &kp N5                     &kp N6 &kp N7   &kp N8    &kp N9  &kp N0   &kp GRAVE
-&kp TAB   &kp Q  &kp W  &kp E    &kp R    &kp T                      &kp Y  &kp U    &kp I     &kp O   &kp P    &kp MINUS
-&kp LCTRL &kp A  &kp S  &kp D    &kp F    &kp G                      &kp H  &kp J    &kp K     &kp L   &kp SEMI &kp SQT
-&kp LSHFT &kp Z  &kp X  &kp C    &kp V    &kp B  &kp LBKT   &kp RBKT &kp N  &kp M    &kp COMMA &kp DOT &kp FSLH &kp RSHFT
-                        &kp LALT &kp LGUI &mo 1  &kp SPACE  &kp RET  &mo 2  &kp BSPC &kp RGUI
+&kp ESC   &kp N1 &kp N2 &kp N3   &kp N4   &kp N5                   &kp N6 &kp N7   &kp N8    &kp N9  &kp N0   &kp LBKT
+&kp TAB   &kp Q  &kp W  &kp E    &kp R    &kp T                    &kp Y  &kp U    &kp I     &kp O   &kp P    &kp RBKT
+&kp LCTRL &kp A  &kp S  &kp D    &kp F    &kp G                    &kp H  &kp J    &kp K     &kp L   &kp SEMI &kp SQT
+&kp LSHFT &kp Z  &kp X  &kp C    &kp V    &kp B  &none     &mkp LCLK &kp N  &kp M    &kp COMMA &kp DOT &kp FSLH &kp RSHFT
+                        &kp LALT &kp LGUI &mo 1  &kp SPACE &kp RET &mo 2  &kp BSPC &mo 2
+// spare matrix spots 58/59 (not wired)
+&none     &none
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&enc_scroll>;
         };
 
         lower_layer {
-// ------------------------------------------------------------------------------------------------------------
-// | BTCLR | BT1 | BT2 |  BT3 |  BT4 |  BT5 |                   |      |       |       |      |       |       |
-// |  F1   |  F2 |  F3 |  F4  |  F5  |  F6  |                   |  F7  |  F8   |  F9   |  F10 |  F11  |  F12  |
-// |   `   |  !  |  @  |  #   |  $   |  %   |                   |  ^   |  &    |  *    |  (   |   )   |   ~   |
-// |       |     |     |      |      |      |        |  |       |      |  _    |  +    |  {   |   }   |  "|"  |
-//                     |      |      |      |        |  |       |      |       |       |
+// ---------------------------------------------------------------------------------------------------------------------
+// |   F1  |   F2  |   F3  |   F4  |   F5  |   F6  |                 |   F7  |   F8  |   F9  |  F10  |  F11  |  F12  |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |   ·   | PG_UP |   UP  |  HOME |   ·   |   -   |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |   ·   |  LEFT |  DOWN | RIGHT |   ·   |   =   |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | PSCRN | |       |       | PG_DN |   ·   |  END  |   ·   |   ·   |
+//                         |   ·   |   ·   |       |   ·   | |       |       |       |       |
             display-name = "Lower";
             bindings = <
-&bt BT_CLR &bt BT_SEL 0     &bt BT_SEL 1      &bt BT_SEL 2      &bt BT_SEL 3 &bt BT_SEL 4                 &trans    &trans    &trans          &trans    &trans    &trans
-&kp F1     &kp F2           &kp F3            &kp F4            &kp F5       &kp F6                       &kp F7    &kp F8    &kp F9          &kp F10   &kp F11   &kp F12
-&kp GRAVE  &kp EXCL         &kp AT            &kp HASH          &kp DOLLAR   &kp PRCNT                    &kp CARET &kp AMPS  &kp KP_MULTIPLY &kp LPAR  &kp RPAR  &kp TILDE
-&trans     &trans           &trans            &trans            &trans       &trans    &trans   &trans    &trans    &kp MINUS &kp KP_PLUS     &kp LBRC  &kp RBRC  &kp PIPE
-                                              &trans            &trans       &trans    &trans   &trans    &trans    &trans    &trans
+&kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6                  &kp F7 &kp F8    &kp F9   &kp F10   &kp F11 &kp F12
+&none  &none  &none  &none  &none  &none                   &none  &kp PG_UP &kp UP   &kp HOME  &none   &kp MINUS
+&none  &none  &none  &none  &none  &none                   &none  &kp LEFT  &kp DOWN &kp RIGHT &none   &kp EQUAL
+&none  &none  &none  &none  &none  &none  &kp PSCRN &trans &trans &kp PG_DN &none    &kp END   &none   &none
+                     &none  &none  &trans &none     &trans &trans &trans    &trans
+// spare matrix spots 58/59 (not wired)
+&trans    &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&inc_dec_kp PG_DN PG_UP>;
         };
 
         raise_layer {
-// ------------------------------------------------------------------------------------------------------------
-// |       |     |     |      |      |      |                   |      |       |       |      |       |       |
-// |   `   |  1  |  2  |  3   |  4   |  5   |                   |  6   |   7   |   8   |  9   |   0   |       |
-// |   F1  |  F2 |  F3 |  F4  |  F5  |  F6  |                   |      |   <-  |   v   |  ^   |  ->   |       |
-// |   F7  |  F8 |  F9 |  F10 |  F11 |  F12 |        |  |       |  +   |   -   |   =   |  [   |   ]   |   \   |
-//                     |      |      |      |        |  |       |      |       |       |
+// ---------------------------------------------------------------------------------------------------------------------
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |       |       |       |       |       |       |
+// |   ·   |   ·   |   ·   |   ·   |  VOL- |  VOL+ |                 |   ·   |   ·   |   ·   |   ·   |   ·   |       |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |       |   ·   |   ·   |   ·   |   ·   |       |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | |       |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |
+//                         |   ·   |   ·   |       |   ·   | |       |       |       |       |
             display-name = "Raise";
             bindings = <
-&trans    &trans &trans &trans  &trans  &trans                       &trans      &trans    &trans    &trans   &trans    &trans
-&kp GRAVE &kp N1 &kp N2 &kp N3  &kp N4  &kp N5                       &kp N6      &kp N7    &kp N8    &kp N9   &kp N0    &trans
-&kp F1    &kp F2 &kp F3 &kp F4  &kp F5  &kp F6                       &trans      &kp LEFT  &kp DOWN  &kp UP   &kp RIGHT &trans
-&kp F7    &kp F8 &kp F9 &kp F10 &kp F11 &kp F12   &trans   &trans    &kp KP_PLUS &kp MINUS &kp EQUAL &kp LBKT &kp RBKT  &kp BSLH
-                        &trans  &trans  &trans    &trans   &trans    &trans      &trans    &trans
+&none &none &none &none &none        &none                     &trans &trans &trans &trans &trans &trans
+&none &none &none &none &kp K_VOL_DN &kp K_VOL_UP              &none  &none  &none  &none  &none  &trans
+&none &none &none &none &none        &none                     &trans &none  &none  &none  &none  &trans
+&none &none &none &none &none        &none        &none &trans &none  &none  &none  &none  &none  &none
+                  &none &none        &trans       &none &trans &trans &trans &trans
+// spare matrix spots 58/59 (not wired)
+&trans    &trans
             >;
 
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&inc_dec_kp LC(TAB) LC(LS(TAB))>;
         };
 
         extra_1 {
