@@ -1,0 +1,31 @@
+/*
+ * Right-half touchpad (Waveshare 1.47" Touch LCD, AXS5106L touch only).
+ *
+ * The touch controller sits on the right (peripheral) half; its motion is
+ * forwarded over the split link via tp_split and turned into HID mouse
+ * reports by the listener on the left (central) half.
+ */
+
+#include <input/processors.dtsi>
+#include <dt-bindings/zmk/input_transform.h>
+
+/ {
+    split_inputs {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        tp_split: tp_split@0 {
+            compatible = "zmk,input-split";
+            reg = <0>;
+        };
+    };
+
+    tp_listener: tp_listener {
+        compatible = "zmk,input-listener";
+        device = <&tp_split>;
+        /* Panel X runs opposite to the cursor as mounted */
+        input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>,
+                           <&zip_xy_scaler 2 1>;
+        status = "disabled";
+    };
+};

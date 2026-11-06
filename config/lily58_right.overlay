@@ -1,5 +1,37 @@
 #include "lily58_encoder.dtsi"
+#include "lily58_touchpad.dtsi"
 
 &right_encoder {
     status = "okay";
+};
+
+/*
+ * Touch controller wired straight from the panel's touch ribbon:
+ *   ribbon 1 VCC -> VCC, 2 INT -> n/c (polled), 3 RST -> tied high, 4 SDA -> D2, 5 SCL -> D3, 6 GND -> GND
+ */
+&pro_micro_i2c {
+    status = "okay";
+
+    touchpad: axs5106@63 {
+        compatible = "axs,axs5106";
+        reg = <0x63>;
+        /*
+         * Polled without INT. Idle interval is the worst-case delay before a
+         * first touch registers, and shorter taps than this can be missed.
+         * 8 ms roughly matches the 7.5 ms split BLE connection interval.
+         */
+        idle-poll-ms = <50>;
+        touch-poll-ms = <8>;
+    };
+};
+
+&tp_split {
+    device = <&touchpad>;
+};
+
+/* The bare panel has no I2C pull-ups of its own; use the nRF internal ones */
+&i2c0_default {
+    group1 {
+        bias-pull-up;
+    };
 };

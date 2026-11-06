@@ -1,1 +1,6 @@
 #include "lily58_encoder.dtsi"
+#include "lily58_touchpad.dtsi"
+
+&tp_listener {
+    status = "okay";
+};
