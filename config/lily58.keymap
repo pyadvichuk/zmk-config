@@ -135,6 +135,33 @@ MX(4,0) MX(4,11)
             bindings = <&enc_msc MOVE_Y(-200)>, <&enc_msc MOVE_Y(200)>;
             tap-ms = <15>;
         };
+
+        /* Always "\": Shift is masked while pressed, so it never turns into "|" */
+        bslh_only: bslh_only {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            display-name = "Backslash only";
+            bindings = <&kp BSLH>, <&kp BSLH>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        /* Lower / Raise: hold = momentary layer; double-tap = toggle (lock) that layer.
+         * While locked, a single tap (or another double-tap) on the same key unlocks. */
+        lower_lock: lower_lock {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            display-name = "Lower / 2x: lock";
+            tapping-term-ms = <200>;
+            bindings = <&mo 1>, <&tog 1>;
+        };
+
+        raise_lock: raise_lock {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            display-name = "Raise / 2x: lock";
+            tapping-term-ms = <200>;
+            bindings = <&mo 2>, <&tog 2>;
+        };
     };
 
     /* Turns enc_msc input events into HID mouse-wheel reports (without it they're dropped) */
@@ -150,16 +177,17 @@ MX(4,0) MX(4,11)
 // ---------------------------------------------------------------------------------------------------------------------
 // |  ESC  |   N1  |   N2  |   N3  |   N4  |   N5  |                 |   N6  |   N7  |   N8  |   N9  |   N0  |   [   |
 // |  TAB  |   Q   |   W   |   E   |   R   |   T   |                 |   Y   |   U   |   I   |   O   |   P   |   ]   |
-// |  CTRL |   A   |   S   |   D   |   F   |   G   |                 |   H   |   J   |   K   |   L   |   ;   |   '   |
-// | SHIFT |   Z   |   X   |   C   |   V   |   B   |   ·   | |  CLK  |   N   |   M   |   ,   |   .   |   /   | SHIFT |
-//                         |  ALT  |  GUI  |  MO1  |  SPC  | | ENTER |  MO2  |  BSPC |  MO2  |
+// | SHIFT |   A   |   S   |   D   |   F   |   G   |                 |   H   |   J   |   K   |   L   |   ;   |   '   |
+// |  CTRL |   Z   |   X   |   C   |   V   |   B   |  `~   | |  CLK  |   N   |   M   |   ,   |   .   |   /   | SHIFT |
+//                         |  ALT  |  GUI  |  MO1  |  SPC  | | ENTER |  MO2  |  BSPC | RCLK  |
+//   Double-tap MO1 / MO2 locks Lower / Raise; tapping the locked layer's own key unlocks it
             display-name = "Base";
             bindings = <
 &kp ESC   &kp N1 &kp N2 &kp N3   &kp N4   &kp N5                   &kp N6 &kp N7   &kp N8    &kp N9  &kp N0   &kp LBKT
 &kp TAB   &kp Q  &kp W  &kp E    &kp R    &kp T                    &kp Y  &kp U    &kp I     &kp O   &kp P    &kp RBKT
-&kp LCTRL &kp A  &kp S  &kp D    &kp F    &kp G                    &kp H  &kp J    &kp K     &kp L   &kp SEMI &kp SQT
-&kp LSHFT &kp Z  &kp X  &kp C    &kp V    &kp B  &none     &mkp LCLK &kp N  &kp M    &kp COMMA &kp DOT &kp FSLH &kp RSHFT
-                        &kp LALT &kp LGUI &mo 1  &kp SPACE &kp RET &mo 2  &kp BSPC &mo 2
+&kp LSHFT &kp A  &kp S  &kp D    &kp F    &kp G                    &kp H  &kp J    &kp K     &kp L   &kp SEMI &kp SQT
+&kp LCTRL &kp Z  &kp X  &kp C    &kp V    &kp B  &kp GRAVE &mkp LCLK &kp N  &kp M    &kp COMMA &kp DOT &kp FSLH &kp RSHFT
+                        &kp LALT &kp LGUI &lower_lock &kp SPACE &kp RET &raise_lock &kp BSPC &mkp RCLK
 // spare matrix spots 58/59 (not wired)
 &none     &none
             >;
@@ -170,17 +198,17 @@ MX(4,0) MX(4,11)
         lower_layer {
 // ---------------------------------------------------------------------------------------------------------------------
 // |   F1  |   F2  |   F3  |   F4  |   F5  |   F6  |                 |   F7  |   F8  |   F9  |  F10  |  F11  |  F12  |
-// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |   ·   | PG_UP |   UP  |  HOME |   ·   |   -   |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |  INS  | PG_UP |   UP  |  HOME |   ·   |   -   |
 // |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |   ·   |  LEFT |  DOWN | RIGHT |   ·   |   =   |
-// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | PSCRN | |       |       | PG_DN |   ·   |  END  |   ·   |   ·   |
-//                         |   ·   |   ·   |       |   ·   | |       |       |       |       |
+// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | PSCRN | |       |       | PG_DN |   ·   |  END  |   \   |   |   |
+//                         |  ALT  |   ·   |       |   ·   | |       |       |       |       |
             display-name = "Lower";
             bindings = <
 &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6                  &kp F7 &kp F8    &kp F9   &kp F10   &kp F11 &kp F12
-&none  &none  &none  &none  &none  &none                   &none  &kp PG_UP &kp UP   &kp HOME  &none   &kp MINUS
+&none  &none  &none  &none  &none  &none                   &kp INS &kp PG_UP &kp UP   &kp HOME  &none   &kp MINUS
 &none  &none  &none  &none  &none  &none                   &none  &kp LEFT  &kp DOWN &kp RIGHT &none   &kp EQUAL
-&none  &none  &none  &none  &none  &none  &kp PSCRN &trans &trans &kp PG_DN &none    &kp END   &none   &none
-                     &none  &none  &trans &none     &trans &trans &trans    &trans
+&none  &none  &none  &none  &none  &none  &kp PSCRN &trans &trans &kp PG_DN &none    &kp END   &bslh_only &kp PIPE
+                     &trans &none  &trans &none     &trans &trans &trans    &trans
 // spare matrix spots 58/59 (not wired)
 &trans    &trans
             >;
@@ -190,18 +218,18 @@ MX(4,0) MX(4,11)
 
         raise_layer {
 // ---------------------------------------------------------------------------------------------------------------------
-// |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |       |       |       |       |       |       |
+// | BTCLR |  BT0  |  BT1  |  BT2  |  BT3  |  BT4  |                 |       |       |       |       |       | BTCLR |
 // |   ·   |   ·   |   ·   |   ·   |  VOL- |  VOL+ |                 |   ·   |   ·   |   ·   |   ·   |   ·   |       |
 // |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |       |   ·   |   ·   |   ·   |   ·   |       |
 // |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | |       |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |
-//                         |   ·   |   ·   |       |   ·   | |       |       |       |       |
+//                         |  ALT  |   ·   |       |   ·   | |       |       |       |       |
             display-name = "Raise";
             bindings = <
-&none &none &none &none &none        &none                     &trans &trans &trans &trans &trans &trans
+&bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &trans &trans &trans &trans &trans &bt BT_CLR
 &none &none &none &none &kp K_VOL_DN &kp K_VOL_UP              &none  &none  &none  &none  &none  &trans
 &none &none &none &none &none        &none                     &trans &none  &none  &none  &none  &trans
 &none &none &none &none &none        &none        &none &trans &none  &none  &none  &none  &none  &none
-                  &none &none        &trans       &none &trans &trans &trans &trans
+                  &trans &none       &trans       &none &trans &trans &trans &trans
 // spare matrix spots 58/59 (not wired)
 &trans    &trans
             >;
