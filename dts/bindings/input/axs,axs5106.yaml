@@ -1,0 +1,41 @@
+description: |
+  AXS5106L capacitive touch controller used as a relative-motion touchpad.
+  INT and RST are optional; without INT the controller is polled.
+
+compatible: "axs,axs5106"
+
+include: i2c-device.yaml
+
+properties:
+  int-gpios:
+    type: phandle-array
+    description: Touch interrupt (active low). Optional.
+
+  reset-gpios:
+    type: phandle-array
+    description: Reset line (active low). Optional.
+
+  idle-poll-ms:
+    type: int
+    default: 40
+    description: Poll interval while no finger is on the panel.
+
+  touch-poll-ms:
+    type: int
+    default: 10
+    description: Poll interval while a finger is on the panel and during active-hold-ms after.
+
+  active-hold-ms:
+    type: int
+    default: 5000
+    description: How long to keep polling at touch-poll-ms after the finger lifts.
+
+  tap-time-ms:
+    type: int
+    default: 180
+    description: Max contact time for a touch to count as a tap. 0 disables tap-to-click.
+
+  tap-max-move:
+    type: int
+    default: 6
+    description: Max total travel (panel units) for a touch to count as a tap.

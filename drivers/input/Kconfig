@@ -1,0 +1,30 @@
+config INPUT_AXS5106
+	bool "AXS5106L capacitive touch controller (as touchpad)"
+	default y
+	depends on DT_HAS_AXS_AXS5106_ENABLED
+	depends on INPUT
+	select I2C
+	help
+	  Polls an AXS5106L touch controller over I2C and reports finger
+	  motion as relative X/Y events, plus a left-click on tap.
+
+if INPUT_AXS5106
+
+config INPUT_AXS5106_THREAD_PRIORITY
+	int "Polling thread priority"
+	default 10
+	help
+	  Preemptible priority of the polling work queue. Keep it below the
+	  system workqueue so encoder and key handling are never delayed.
+
+config INPUT_AXS5106_THREAD_STACK_SIZE
+	int "Polling thread stack size"
+	default 1536
+
+config INPUT_AXS5106_RAW_LOG
+	bool "Log raw touch registers (bring-up)"
+	help
+	  Logs every changed 14-byte touch frame, a 1s heartbeat and an I2C
+	  bus scan at start-up. Use with CONFIG_ZMK_USB_LOGGING.
+
+endif
