@@ -1,0 +1,9 @@
+config LILY58_STATUS_SCREEN
+	bool "Status screen with both halves' battery levels"
+	default y
+	depends on ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+	depends on ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+	select LV_USE_LABEL
+	help
+	  The stock 128x32 layout (output top-left, layer bottom-left), with
+	  the battery corner showing the central and peripheral levels.
