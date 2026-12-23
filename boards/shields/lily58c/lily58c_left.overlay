@@ -1,0 +1,17 @@
+/*
+ * Left half of "Lily 58c": same as the first Lily58's, apart from the name
+ * (lily58c_left.conf) and the trackpad speed below.
+ */
+
+#include <dt-bindings/zmk/input_transform.h>
+
+/*
+ * Same chain as config/lily58_touchpad.dtsi, but at 1.6x instead of 2x: the
+ * Cirque felt too fast (tuned 2 -> 1.7 -> 1.45 -> +10% = 1.6). Scaling
+ * here (not on the right half) keeps the sub-count remainders, so slow
+ * movements are not rounded away.
+ */
+&tp_listener {
+    input-processors = <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>,
+                       <&zip_xy_scaler 8 5>;
+};

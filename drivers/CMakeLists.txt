@@ -1,1 +1,2 @@
 add_subdirectory_ifdef(CONFIG_INPUT input)
+add_subdirectory_ifdef(CONFIG_ZMK_I2C_PIN_AUTODETECT i2c)

@@ -1,0 +1,8 @@
+# Add-on shields for the second Lily58 ("Lily 58c"). Build each half as
+#   lily58_left lily58c_left    /    lily58_right lily58c_right
+
+config SHIELD_LILY58C_LEFT
+	def_bool $(shields_list_contains,lily58c_left)
+
+config SHIELD_LILY58C_RIGHT
+	def_bool $(shields_list_contains,lily58c_right)

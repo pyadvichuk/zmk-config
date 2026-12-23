@@ -1,2 +1,3 @@
 rsource "drivers/input/Kconfig"
+rsource "drivers/i2c/Kconfig"
 rsource "display/Kconfig"

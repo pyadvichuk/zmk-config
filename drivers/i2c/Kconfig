@@ -1,0 +1,34 @@
+config ZMK_I2C_PIN_AUTODETECT
+	bool "Detect swapped SDA/SCL wiring at boot"
+	default y
+	depends on DT_HAS_ZMK_I2C_PIN_AUTODETECT_ENABLED
+	depends on I2C
+	select PINCTRL_DYNAMIC
+	select PM_DEVICE
+	help
+	  Probes one I2C device at start-up and, if it does not answer, swaps
+	  the bus's SDA and SCL pins and tries again. The working order is
+	  kept for the rest of the session and logged.
+
+if ZMK_I2C_PIN_AUTODETECT
+
+config ZMK_I2C_PIN_AUTODETECT_INIT_PRIORITY
+	int "Init priority"
+	default 85
+	help
+	  Must run after ext-power switches VCC on (81) and before the probed
+	  device's driver initialises (INPUT_INIT_PRIORITY, 90).
+
+config ZMK_I2C_PIN_AUTODETECT_RELOG_DELAY_S
+	int "Seconds after boot to repeat the result in the log"
+	default 8
+
+config ZMK_I2C_PIN_AUTODETECT_DIAG
+	bool "Bring-up diagnostics (nRF only)"
+	help
+	  From the delayed re-log on, every 3 s for 30 s: logs SDA/SCL idle
+	  levels, scans the whole bus in both pin orders, and reports the
+	  dr-gpios level and whether diag-device initialised. Use with
+	  CONFIG_ZMK_USB_LOGGING.
+
+endif

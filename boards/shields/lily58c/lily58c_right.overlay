@@ -1,0 +1,106 @@
+/*
+ * Right half of "Lily 58c": Cirque TM035035 trackpad (Pinnacle ASIC, I2C
+ * mode with R1 removed, address 0x2A) on the nice!view header.
+ *
+ *   header MOSI (pro_micro 2, P0.17) -> SDA or SCL   } order detected at boot,
+ *   header SCK  (pro_micro 3, P0.20) -> SCL or SDA   } see trackpad_pins below
+ *   DR (data ready)                  -> pro_micro 0 (P0.08); found by probing,
+ *                                       the header's CS pin (pro_micro 1) stays idle
+ *   header VCC / GND                 -> VDD / GND (VCC is ext-power switched)
+ *
+ * Applied after config/lily58_right.overlay, so it replaces that file's
+ * AXS5106 touch panel with the trackpad on the same tp_split.
+ */
+
+#include <dt-bindings/gpio/gpio.h>
+
+&touchpad {
+    status = "disabled";
+};
+
+&pro_micro_i2c {
+    status = "okay";
+
+    trackpad: trackpad@2a {
+        compatible = "cirque,pinnacle";
+        reg = <0x2a>;
+        dr-gpios = <&pro_micro 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        /* Chip sleeps after ~5 s without a finger; how fast a touch then wakes it is post-init-writes below */
+        sleep;
+        /*
+         * The left half's tp_listener inverts X for the first keyboard's
+         * panel; invert here too so the two cancel. Flip x-invert/y-invert
+         * (or add rotate-90) to match how the pad is mounted.
+         */
+        x-invert;
+    };
+};
+
+&tp_split {
+    device = <&trackpad>;
+    /*
+     * The pad is mounted rotated: without this, finger up moved the cursor
+     * right and finger right moved it up. Swapping X/Y here (before the
+     * left half's X invert) gives finger up -> up, finger right -> right.
+     */
+    input-processors = <&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>;
+};
+
+/* Edge-detect DR with the port SENSE mechanism instead of a GPIOTE channel (lower idle current) */
+&gpio0 {
+    sense-edge-mask = <(1 << 8)>;
+};
+
+&pinctrl {
+    i2c0_swapped_default: i2c0_swapped_default {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SDA, 0, 20)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 17)>;
+            bias-pull-up;
+        };
+    };
+
+    i2c0_swapped_sleep: i2c0_swapped_sleep {
+        group1 {
+            psels = <NRF_PSEL(TWIM_SDA, 0, 20)>,
+                    <NRF_PSEL(TWIM_SCL, 0, 17)>;
+            low-power-enable;
+        };
+    };
+};
+
+/ {
+    /* Finds which header pin is SDA: probes the Pinnacle's FW ID register (RAP read of 0x00) */
+    trackpad_pins: trackpad_pin_autodetect {
+        compatible = "zmk,i2c-pin-autodetect";
+        i2c-bus = <&pro_micro_i2c>;
+        probe-address = <0x2a>;
+        probe-command = <0xa0>;
+        swapped-default = <&i2c0_swapped_default>;
+        swapped-sleep = <&i2c0_swapped_sleep>;
+        /*
+         * The chip NACKs for ~150 ms after VCC comes on. An MCU reset (e.g. a
+         * reflash) may not power-cycle it, so it can still be asleep and set
+         * up by the previous firmware, and the driver's own reset then fails.
+         * So: clear STATUS1 (RAP write 0x82 0x00), reset via SYS_CONFIG1
+         * (0x83 0x01), retrying until ACKed, and hold off the driver until
+         * STATUS1 (RAP read 0x02) shows SW_CC (bit 3, reset complete).
+         */
+        init-writes = [82 00 83 01];
+        /*
+         * The cirque driver raises the chip's Sleep Interval (reg 0x0C, the
+         * gap between finger scans while asleep) from its default of 73 to
+         * 255, which made the first touch after a pause feel slow. Put it
+         * back to 73 (RAP write 0x80|0x0C); 100 was also tried.
+         * Lower = faster wake, more sleep current.
+         */
+        post-init-writes = [8c 49];
+        ready-command = <0xa2>;
+        ready-mask = <0x08>;
+        ready-timeout-ms = <5000>;
+        /* Used only with CONFIG_ZMK_I2C_PIN_AUTODETECT_DIAG */
+        dr-gpios = <&pro_micro 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        diag-device = <&trackpad>;
+        diag-status-command = <0xa2>;
+    };
+};

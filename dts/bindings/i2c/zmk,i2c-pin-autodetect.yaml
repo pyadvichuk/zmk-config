@@ -1,0 +1,77 @@
+description: |
+  Probes one I2C device at boot. If it does not acknowledge, the bus's SDA
+  and SCL pins are swapped (by switching to the alternative pinctrl states
+  given here) and the probe is retried. Whichever order answers is kept.
+
+compatible: "zmk,i2c-pin-autodetect"
+
+properties:
+  i2c-bus:
+    type: phandle
+    required: true
+    description: I2C controller the device sits on
+
+  probe-address:
+    type: int
+    required: true
+    description: 7-bit address of the device to look for
+
+  probe-command:
+    type: int
+    default: 0
+    description: Byte written before reading one byte back
+
+  swapped-default:
+    type: phandle
+    required: true
+    description: pinctrl node for the bus's default state with SDA and SCL swapped
+
+  swapped-sleep:
+    type: phandle
+    required: true
+    description: pinctrl node for the bus's sleep state with SDA and SCL swapped
+
+  init-writes:
+    type: uint8-array
+    description: |
+      Once found, byte pairs written as separate 2-byte transfers (each
+      retried until ACKed, within ready-timeout-ms), before waiting for ready
+
+  post-init-writes:
+    type: uint8-array
+    description: |
+      Byte pairs written as separate 2-byte transfers (each retried until
+      ACKed, within ready-timeout-ms) once every driver has initialised
+      (APPLICATION init level), to override settings the device's own
+      driver applies
+
+  ready-command:
+    type: int
+    description: |
+      Once found, byte to write before reading a status byte back; init
+      waits until (status & ready-mask) is non-zero
+
+  ready-mask:
+    type: int
+    default: 0xff
+
+  ready-timeout-ms:
+    type: int
+    default: 1000
+
+  dr-gpios:
+    type: phandle-array
+    description: Diagnostics only - a device output pin to report the level of
+
+  diag-device:
+    type: phandle
+    description: Diagnostics only - device whose init result to report
+
+  diag-status-command:
+    type: int
+    description: Diagnostics only - byte to write before reading a status byte to watch
+
+  attempts:
+    type: int
+    default: 50
+    description: Rounds of default-then-swapped probes, 20 ms apart (covers slow power-up)

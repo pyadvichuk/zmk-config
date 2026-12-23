@@ -1,0 +1,2 @@
+zephyr_library()
+zephyr_library_sources_ifdef(CONFIG_ZMK_I2C_PIN_AUTODETECT i2c_pin_autodetect.c)
