@@ -1,0 +1,8 @@
+description: |
+  Turns the display on for CONFIG_ZMK_DISPLAY_PEEK_MS, then blanks it again.
+  Only does something when CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=n (display kept
+  off, shown on demand); with stock blank-on-idle it is a no-op.
+
+compatible: "zmk,behavior-display-peek"
+
+include: zero_param.yaml

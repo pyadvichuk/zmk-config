@@ -7,3 +7,13 @@ config LILY58_STATUS_SCREEN
 	help
 	  The stock 128x32 layout (output top-left, layer bottom-left), with
 	  the battery corner showing the central and peripheral levels.
+
+config ZMK_BEHAVIOR_DISPLAY_PEEK
+	bool "Display peek behavior (show the display for a few seconds)"
+	default y
+	depends on DT_HAS_ZMK_BEHAVIOR_DISPLAY_PEEK_ENABLED && ZMK_DISPLAY
+
+config ZMK_DISPLAY_PEEK_MS
+	int "How long a display peek (and the boot splash) keeps the display on"
+	default 10000
+	depends on ZMK_BEHAVIOR_DISPLAY_PEEK

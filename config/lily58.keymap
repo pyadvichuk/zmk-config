@@ -162,6 +162,23 @@ MX(4,0) MX(4,11)
             tapping-term-ms = <200>;
             bindings = <&mo 2>, <&tog 2>;
         };
+
+        /* Lily 58c: show the OLED for 10 s (it stays off otherwise). No-op on
+         * the first Lily58, whose OLED follows activity as usual. */
+        disp_peek: display_peek {
+            compatible = "zmk,behavior-display-peek";
+            #binding-cells = <0>;
+            display-name = "Display on (10 s)";
+        };
+
+        /* Raise + Q double-tap -> display on; a single tap does nothing */
+        disp_qq: display_peek_double_tap {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            display-name = "2x: display on";
+            tapping-term-ms = <250>;
+            bindings = <&none>, <&disp_peek>;
+        };
     };
 
     /* Turns enc_msc input events into HID mouse-wheel reports (without it they're dropped) */
@@ -219,14 +236,15 @@ MX(4,0) MX(4,11)
         raise_layer {
 // ---------------------------------------------------------------------------------------------------------------------
 // | BTCLR |  BT0  |  BT1  |  BT2  |  BT3  |  BT4  |                 |       |       |       |       |       | BTCLR |
-// |   ·   |   ·   |   ·   |   ·   |  VOL- |  VOL+ |                 |   ·   |   ·   |   ·   |   ·   |   ·   |       |
+// |   ·   | 2xDSP |   ·   |   ·   |  VOL- |  VOL+ |                 |   ·   |   ·   |   ·   |   ·   |   ·   |       |
 // |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |                 |       |   ·   |   ·   |   ·   |   ·   |       |
 // |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   | |       |   ·   |   ·   |   ·   |   ·   |   ·   |   ·   |
 //                         |  ALT  |   ·   |       |   ·   | |       |       |       |       |
+//   2xDSP: double-tap Q to show the OLED for 10 s (Lily 58c)
             display-name = "Raise";
             bindings = <
 &bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &trans &trans &trans &trans &trans &bt BT_CLR
-&none &none &none &none &kp K_VOL_DN &kp K_VOL_UP              &none  &none  &none  &none  &none  &trans
+&none &disp_qq &none &none &kp K_VOL_DN &kp K_VOL_UP              &none  &none  &none  &none  &none  &trans
 &none &none &none &none &none        &none                     &trans &none  &none  &none  &none  &trans
 &none &none &none &none &none        &none        &none &trans &none  &none  &none  &none  &none  &none
                   &trans &none       &trans       &none &trans &trans &trans &trans
